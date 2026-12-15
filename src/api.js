@@ -78,30 +78,30 @@ export function normalize({ label, zone }, { current, hourly, daily } = {}) {
       throw Error("Invalid forecast time. Try again later.");
     }
   }
+  const fahrenheit = (reading) =>
+    reading?.Unit === "F" ? number(reading.Value) : null;
   const clock = { hour: "numeric", minute: "2-digit" };
   return {
     label,
     updated: format(c.EpochTime, { ...clock, timeZoneName: "short" }),
-    temp: number(c.Temperature?.Imperial?.Value),
+    temp: fahrenheit(c.Temperature?.Imperial),
     condition: text(c.WeatherText),
     humidity: number(c.RelativeHumidity),
     wind: number(c.Wind?.Speed?.Imperial?.Value),
     precip: number(c.Precip1hr?.Imperial?.Value),
-    hours: hourly
-      .slice(0, 8)
-      .map((h) => ({
-        time: format(h?.EpochDateTime, clock),
-        temp: number(h.Temperature?.Value),
-        condition: text(h.IconPhrase),
-      })),
+    hours: hourly.slice(0, 8).map((h) => ({
+      time: format(h?.EpochDateTime, clock),
+      temp: fahrenheit(h.Temperature),
+      condition: text(h.IconPhrase),
+    })),
     days: daily.DailyForecasts.slice(0, 5).map((d) => ({
       date: format(d?.EpochDate, {
         weekday: "short",
         month: "short",
         day: "numeric",
       }),
-      high: number(d.Temperature?.Maximum?.Value),
-      low: number(d.Temperature?.Minimum?.Value),
+      high: fahrenheit(d.Temperature?.Maximum),
+      low: fahrenheit(d.Temperature?.Minimum),
       condition: text(d.Day?.IconPhrase),
     })),
   };

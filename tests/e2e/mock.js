@@ -27,7 +27,7 @@ export const weather = {
     {
       EpochTime: start,
       WeatherText: "Partly sunny",
-      Temperature: { Imperial: { Value: 72 } },
+      Temperature: { Imperial: { Unit: "F", Value: 72 } },
       RelativeHumidity: 54,
       Wind: { Speed: { Imperial: { Value: 8 } } },
       Precip1hr: { Imperial: { Value: 0 } },
@@ -35,7 +35,7 @@ export const weather = {
   ],
   hourly: Array.from({ length: 12 }, (_, i) => ({
     EpochDateTime: start + 3600 * i,
-    Temperature: { Value: 74 - i },
+    Temperature: { Unit: "F", Value: 74 - i },
     IconPhrase: i < 4 ? "Sunny" : "Cloudy",
   })),
   daily: {
@@ -43,7 +43,10 @@ export const weather = {
       (IconPhrase, i) => ({
         EpochDate: start + i * 86400,
         Day: { IconPhrase },
-        Temperature: { Maximum: { Value: 76 - i }, Minimum: { Value: 59 - i } },
+        Temperature: {
+          Maximum: { Unit: "F", Value: 76 - i },
+          Minimum: { Unit: "F", Value: 59 - i },
+        },
       }),
     ),
   },

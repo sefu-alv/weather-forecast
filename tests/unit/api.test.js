@@ -10,6 +10,8 @@ test("imperial conditions and provider days in local time", () => {
   assert.equal(model.temp, 72);
   assert.equal(model.precip, 0);
   const partial = structuredClone(weather);
+  partial.hourly[0].Temperature.Unit = "C";
+  assert.equal(normalize({ zone: "UTC" }, partial).hours[0].temp, null);
   delete partial.current[0].Wind;
   assert.equal(normalize({ zone: "UTC" }, partial).wind, null);
   assert.throws(() => normalize({}, {}));
