@@ -1,0 +1,1 @@
+Baseline 5579fa6 exposed two historical credentials, requested location automatically and had no tests. Remove keys first, establish tooling, then integrate isolated client, presentation and CI branches. Gate release on provider approval, mocked browser and unit checks, independent review and owner authorization.
