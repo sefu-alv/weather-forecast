@@ -1,28 +1,55 @@
-# weather-forecast
+# Weather Forecast
 
-The weather forecast website allows the user to typing the city or state which they reside in or want to visit and it shows them the current weather and the five day forecast.
+Search by city, choose between matching locations and view current conditions, hourly weather and a five-day forecast. The dashboard follows the system color scheme and supports keyboard navigation. Failed requests can be retried.
 
-## usage
+**Live weather is blocked pending a secure provider connection.** The [existing Pages demo](https://sefu-alv.github.io/weather-forecast/) may still serve the legacy revision.
 
-1. Clone the repository: `git clone https://github.com/sefu-alv/weather-forecast`
-2. Open `index.html` in your web browser.
-3. fill in the search bar and hit search.
+## Screenshots
 
-## screenshots
+Chromium with deterministic test data, shown at 375 and 1440 CSS pixels.
 
-![Screenshot](https://github.com/sefu-alv/weather-forecast/blob/main/assests/imgs/web-1.png)
-![Screenshot](https://github.com/sefu-alv/weather-forecast/blob/main/assests/imgs/web-2.png)
+![Mobile forecast](docs/375.png)
+![Desktop forecast](docs/1440.png)
 
-## Technologies used
+## Local setup
 
-- HTML
-- CSS
-- JavaScript 
-- API's 
+Use Node.js 24.24.0 (see `.nvmrc`) and its bundled npm.
 
-## Deployment
+```sh
+git clone https://github.com/sefu-alv/weather-forecast.git
+cd weather-forecast
+npm ci
+npm run dev
+```
 
-link: [https://sefu-alv.github.io/weather-forecast/]
+Open the Vite URL under `/weather-forecast/`. Check out the relevant feature branch before installation when reviewing an unmerged change. No client environment variables are required.
+
+## Design and privacy
+
+Vite bundles semantic HTML, CSS and native JavaScript modules. In `src/`, `query.js` validates international names, `state.js` cancels superseded requests and guards against late responses, and `main.js` connects the form to the renderer in `ui/`. The dashboard uses original SVG artwork.
+
+[AccuWeather](https://www.accuweather.com/) is the intended provider. City searches and selected location identifiers require a server-side proxy. GitHub Pages cannot run one. Keep provider credentials on the server. Client environment variables and build-time secrets are public in browser bundles. The app does not request GPS access or store search history.
+
+Two historical credentials appeared in `assests/script/script.js`. Revoke both immediately and review provider usage. Removing current literals leaves old commits accessible. The HTML content security policy cannot set HTTP-only protections such as frame-ancestors on Pages.
+
+## Checks
+
+- `npm run lint` checks JavaScript with ESLint.
+- `npm run format` applies Prettier. `npm run format:check` checks without writing.
+- `npm test` runs Node unit tests.
+- `npm run build` creates `dist/`. Use `npm run preview` to inspect the production build.
+- Run `npx playwright install --with-deps chromium` once, then `npm run test:e2e` after building. Playwright exercises mocked forecasts and axe checks without consuming provider quota.
+
+The accessibility target is WCAG 2.2 AA. Automated checks alone cannot establish conformance. Verify focus, keyboard scrolling, 200% zoom, contrast and screen-reader announcements manually before release.
+
+## Contributions and releases
+
+Branch from updated main with a name such as `fix/city-search`. Use Conventional Commits and include test evidence and screenshots for UI changes in the pull request.
+
+The [workflow](.github/workflows/ci.yml) validates pull requests targeting main and pushes to main, including npm audit and Gitleaks. Successful main pushes publish the validated dist artifact. Dependabot checks npm packages and Actions weekly.
+
+Resolve provider access and revoke exposed keys before enabling deployment. In Settings → Pages choose GitHub Actions and restrict the github-pages environment to main. Require pull requests, the validate check and resolved conversations. Block force pushes and deletion, and require independent review where feasible. Enable secret scanning, push protection, dependency alerts and CodeQL where available. Verify the project URL, assets and city search after release. Roll back through a reviewed revert and successful redeployment.
 
 ## License
-The project is licensed under the MIT License. See the [LICENSE] (https://github.com/sefu-alv/work-day-scheduler/blob/main/LICENSE) for more information.
+
+[MIT](./LICENSE)
