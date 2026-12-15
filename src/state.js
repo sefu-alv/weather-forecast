@@ -5,6 +5,7 @@ export function createSearch({ search, forecast }, publish) {
   let active;
   return async function run(value, choice) {
     active?.abort();
+    if (value === undefined) return;
     active = new AbortController();
     const { signal } = active;
     const query = city(value);

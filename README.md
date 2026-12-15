@@ -46,10 +46,16 @@ The accessibility target is WCAG 2.2 AA. Automated checks alone cannot establish
 
 Branch from updated main with a name such as `fix/city-search`. Use Conventional Commits and include test evidence and screenshots for UI changes in the pull request.
 
-The [workflow](.github/workflows/ci.yml) validates pull requests targeting main and pushes to main, including npm audit and Gitleaks. Successful main pushes publish the validated dist artifact. Dependabot checks npm packages and Actions weekly.
+The [workflow](.github/workflows/ci.yml) validates pull requests targeting main and pushes to main, including npm audit and Gitleaks. After the owner sets the repository variable `WEATHER_RELEASE_ENABLED` to `true`, successful main pushes publish the validated dist artifact. Dependabot checks npm packages and Actions weekly.
 
 Resolve provider access and revoke exposed keys before enabling deployment. In Settings → Pages choose GitHub Actions and restrict the github-pages environment to main. Require pull requests, the validate check and resolved conversations. Block force pushes and deletion, and require independent review where feasible. Enable secret scanning, push protection, dependency alerts and CodeQL where available. Verify the project URL, assets and city search after release. Roll back through a reviewed revert and successful redeployment.
 
 ## License
 
 [MIT](./LICENSE)
+
+## Pending API contract
+
+The browser expects JSON at project-relative GET routes. `api/locations?q=London` returns an AccuWeather city array with time zones. `api/forecast/{numericKey}` returns an object with current (current conditions array with details), hourly (12-hour array) and daily (five-day response), all in imperial units. See [fixtures](tests/e2e/mock.js). Neither route exists on static Pages. A separately hosted gateway would require origin and CSP changes, upstream allowlisting, request validation, timeouts, caching and abuse protection. No gateway has been provisioned.
+
+The [AccuWeather trial](https://developer.accuweather.com/documentation/overview) has a limited duration and quota. [Open-Meteo](https://open-meteo.com/en/terms) could avoid the gateway for noncommercial deployments with attribution and rate limits. Changing provider requires approval.

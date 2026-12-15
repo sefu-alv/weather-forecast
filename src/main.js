@@ -50,6 +50,10 @@ const run = createSearch(
 );
 
 input.addEventListener("input", () => {
+  run();
+  error.textContent = "";
+  status.textContent = hasResults ? "Showing previous results." : "";
+  results.setAttribute("aria-busy", "false");
   input.removeAttribute("aria-invalid");
   retry.hidden = true;
   choices.replaceChildren();
