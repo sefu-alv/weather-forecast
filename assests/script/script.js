@@ -82,7 +82,7 @@ $(document).ready(function () {
   }
   // This function pull the forecast for 5 days
   function forecast(locationKey, cityName) {
-    var key = "QFHiIoVVbCLzbrruqyMqB2TAF35USXGN";
+    var key = "";
     var queryURL = `https://dataservice.accuweather.com/forecasts/v1/daily/5day/${locationKey}?apikey=${key}&details=true`;
     $.ajax({
       url: queryURL,
@@ -120,7 +120,7 @@ $(document).ready(function () {
 
   // function to get current weather
   function currentWeather(locationKey, cityName) {
-    var key = "QFHiIoVVbCLzbrruqyMqB2TAF35USXGN";
+    var key = "";
     var queryURL = `https://dataservice.accuweather.com/currentconditions/v1/${locationKey}?apikey=${key}&details=true`;
     $.ajax({
       url: queryURL,
@@ -147,7 +147,7 @@ $(document).ready(function () {
   }
   // Returns the hourly weather for the selected area
   function hourlyWeather(locationKey, cityName) {
-    var key = "QFHiIoVVbCLzbrruqyMqB2TAF35USXGN";
+    var key = "";
     var queryURL = `https://dataservice.accuweather.com/forecasts/v1/hourly/12hour/${locationKey}?apikey=${key}&details=true`;
     $.ajax({
       url: queryURL,
@@ -184,7 +184,7 @@ $(document).ready(function () {
         function (position) {
           var latitude = position.coords.latitude;
           var longitude = position.coords.longitude;
-          var key = "QFHiIoVVbCLzbrruqyMqB2TAF35USXGN";
+          var key = "";
 
           $.ajax({
             type: "GET",
@@ -192,7 +192,7 @@ $(document).ready(function () {
             dataType: "json",
           }).then((data) => {
             var city = data.LocalizedName;
-            var key = data.Key;
+            var key = "";
             console.log(key);
             hourlyWeather(key, city);
             currentWeather(key, city);
@@ -214,7 +214,7 @@ $(document).ready(function () {
   $(".search").on("click", function (event) {
     event.preventDefault();
     var cityInput = $(".search-input").val();
-    var key = "	QFHiIoVVbCLzbrruqyMqB2TAF35USXGN";
+    var key = "";
     if (cityInput.trim() !== "") {
       $.ajax({
         type: "GET",
