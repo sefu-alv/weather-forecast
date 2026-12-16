@@ -1,8 +1,8 @@
 # Weather Forecast
 
-Search by city, choose between matching locations and view current conditions, hourly weather and a five-day forecast. The dashboard follows the system color scheme and supports keyboard navigation. Failed requests can be retried.
+Search by city, choose between matching locations and view current conditions, hourly weather and up to five days of forecasts. The dashboard follows the system color scheme and supports keyboard navigation. Failed requests can be retried.
 
-**Live weather is blocked pending a secure provider connection.** The [existing Pages demo](https://sefu-alv.github.io/weather-forecast/) may still serve the legacy revision.
+Live weather requires the Node server and a WeatherAPI.com key. The [existing Pages demo](https://sefu-alv.github.io/weather-forecast/) may still serve the legacy revision.
 
 ## Screenshots
 
@@ -19,16 +19,18 @@ Use Node.js 24.24.0 (see `.nvmrc`) and its bundled npm.
 git clone https://github.com/sefu-alv/weather-forecast.git
 cd weather-forecast
 npm ci
-npm run dev
+cp -n server/.env.example server/.env
+# Set WEATHERAPI_KEY in server/.env, then start the backend
+npm run server
 ```
 
-Open the Vite URL under `/weather-forecast/`. Check out the relevant feature branch before installation when reviewing an unmerged change. No client environment variables are required.
+In a second terminal run `npm run dev` from the project root. Open the Vite URL under `/weather-forecast/`. Check out the relevant feature branch before installation when reviewing an unmerged change. No client environment variables are required.
 
 ## Design and privacy
 
 Vite bundles semantic HTML, CSS and native JavaScript modules. In `src/`, `query.js` validates international names, `state.js` cancels superseded requests and guards against late responses, and `main.js` connects the form to the renderer in `ui/`. The dashboard uses original SVG artwork.
 
-[AccuWeather](https://www.accuweather.com/) is the intended provider. City searches and selected location identifiers require a server-side proxy. GitHub Pages cannot run one. Keep provider credentials on the server. Client environment variables and build-time secrets are public in browser bundles. The app does not request GPS access or store search history.
+[WeatherAPI.com](https://www.weatherapi.com/) receives city names and selected location IDs. Use a new key from your account. The server reads it from the ignored `server/.env` or the host environment. Never prefix it with VITE_ or log upstream URLs. The app does not request GPS access. Results are cached in server memory for five minutes.
 
 Two historical credentials appeared in `assests/script/script.js`. Revoke both immediately and review provider usage. Removing current literals leaves old commits accessible. The HTML content security policy cannot set HTTP-only protections such as frame-ancestors on Pages.
 
@@ -54,8 +56,10 @@ Resolve provider access and revoke exposed keys before enabling deployment. In S
 
 [MIT](./LICENSE)
 
-## Pending API contract
+## Weather server
 
-The browser expects JSON at project-relative GET routes. `api/locations?q=London` returns an AccuWeather city array with time zones. `api/forecast/{numericKey}` returns an object with current (current conditions array with details), hourly (12-hour array) and daily (five-day response), all in imperial units. See [fixtures](tests/e2e/mock.js). Neither route exists on static Pages. A separately hosted gateway would require origin and CSP changes, upstream allowlisting, request validation, timeouts, caching and abuse protection. No gateway has been provisioned.
+The [free plan](https://www.weatherapi.com/pricing.aspx) supports three days and 100,000 calls per month. Set `WEATHERAPI_DAYS=5` only with five-day access. Restart the server after configuration changes. Search and forecast each use one call on a cache miss.
 
-The [AccuWeather trial](https://developer.accuweather.com/documentation/overview) has a limited duration and quota. [Open-Meteo](https://open-meteo.com/en/terms) could avoid the gateway for noncommercial deployments with attribution and rate limits. Changing provider requires approval.
+Vite dev and preview forward `/weather-forecast/api/` to the loopback Node server on port 3000. GET `/api/locations?q=London` returns [WeatherAPI](https://www.weatherapi.com/docs/) search matches. GET `/api/forecast/123` uses the selected numeric ID and returns current and forecast data. The server allows 30 upstream calls per minute across clients. This limit does not enforce the monthly quota.
+
+GitHub Pages cannot run Node. Keep releases disabled until hosting is configured. For same-origin hosting serve dist under /weather-forecast/ and reverse proxy /weather-forecast/api/ to http://127.0.0.1:3000/api/ on the same host. Restrict traffic at the edge and monitor provider usage before public release.

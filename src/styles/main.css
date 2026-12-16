@@ -257,3 +257,6 @@ ul {
     padding-right: 0;
   }
 }
+#provider {
+  color: inherit;
+}
