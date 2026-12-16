@@ -38,7 +38,11 @@ test("keyboard, validation, unavailable service and recovery", async ({
   await input.fill("London");
   await input.press("Enter");
   await expect(page.locator("#retry")).toBeVisible();
-  await page.locator("#retry").click();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#retry")).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(input).toBeFocused();
   await expect(page.locator("#results")).toContainText("London");
 });
 test("forecast reflows across themes and viewport sizes", async ({ page }) => {
@@ -47,12 +51,32 @@ test("forecast reflows across themes and viewport sizes", async ({ page }) => {
   await page.locator("#city").fill("London");
   await page.keyboard.press("Enter");
   await expect(page.locator("#results")).toContainText("London");
+  await expect(page.locator(".current p")).toContainText("Updated 12:45 PM");
+  await expect(page.locator(".current svg.icon")).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await expect(page.locator(".current .condition")).toHaveText("Partly cloudy");
   await expect(page.locator(".hours li")).toHaveCount(8);
   await expect(page.locator(".days li")).toHaveCount(5);
-  for (const width of [320, 375, 768, 1024, 1440]) {
+  for (const width of [320, 375, 768, 1024, 1140, 1440]) {
     await page.setViewportSize({ width, height: width === 1024 ? 600 : 900 });
-    await page.emulateMedia({ colorScheme: width === 320 ? "dark" : "light" });
-    if ([320, 1440].includes(width)) await scan(page);
+    if ([320, 1440].includes(width)) {
+      for (const colorScheme of ["dark", "light"]) {
+        await page.emulateMedia({ colorScheme });
+        await scan(page);
+      }
+    }
+    const metrics = await page.locator("#results > dl").boundingBox();
+    if (width === 375) {
+      const days = await page.locator(".days").boundingBox();
+      expect(metrics.y).toBeGreaterThanOrEqual(days.y + days.height);
+    }
+    if (width === 1140) {
+      const current = await page.locator(".current").boundingBox();
+      expect(metrics.x).toBeGreaterThanOrEqual(current.x + current.width);
+      expect(metrics.y).toBeLessThan(current.y + current.height);
+    }
 
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -60,10 +84,17 @@ test("forecast reflows across themes and viewport sizes", async ({ page }) => {
   }
   await page.setViewportSize({ width: 568, height: 320 });
   const hourly = page.locator(".scroll");
-  await hourly.press("ArrowRight");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(hourly).toBeFocused();
+  await page.keyboard.press("ArrowRight");
   await expect
     .poll(() => hourly.evaluate((node) => node.scrollLeft))
     .toBeGreaterThan(0);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#provider")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(hourly).toBeFocused();
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   await page.setViewportSize({ width: 320, height: 640 });
   const day = page.locator(".days li").first();
@@ -122,4 +153,39 @@ test("keyboard selection requests the chosen city and shows only available days"
   await expect(input).toBeFocused();
   await expect(page.locator(".days li")).toHaveCount(3);
   await expect(page.locator("#results")).not.toContainText(/five-day|5-day/i);
+});
+
+test("long place names wrap and partial results survive the next failed search", async ({
+  page,
+}) => {
+  const name = "Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch";
+  const partial = structuredClone(weather);
+  delete partial.current.wind_mph;
+  await page.route("**/api/locations?*", (route) =>
+    route.request().url().includes("Paris")
+      ? route.abort()
+      : route.fulfill({ json: [{ ...london, name }] }),
+  );
+  await page.route("**/api/forecast/123", (route) =>
+    route.fulfill({ json: partial }),
+  );
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./");
+  const input = page.locator("#city");
+  await input.fill(name);
+  await input.press("Enter");
+  await expect(page.locator(".current")).toContainText(name);
+  const metrics = page.locator("#results > dl");
+  await expect(metrics).toContainText("Unavailable");
+  await expect(metrics).toContainText("0 in");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+  await input.fill("Paris");
+  await input.press("Enter");
+  await expect(page.getByRole("alert")).toContainText(
+    "Showing previous results",
+  );
+  await expect(page.locator(".current")).toContainText(name);
+  await expect(page.locator("#retry")).toBeVisible();
 });
