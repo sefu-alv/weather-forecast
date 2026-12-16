@@ -53,7 +53,7 @@ Design owner proposes 2–3 original concepts with mobile and desktop views. Inc
 
 ## Concept review · 2026-12-16 · Horizon selected
 
-These static studies use the same [London test data](../tests/e2e/mock.js), system sans-serif fallback, proposed palette, 12px surfaces and original decorative line icons. Each pairs a 1140px desktop with a 375px phone. Both would follow system light and dark settings. The palette shown illustrates one appearance per board. The boards isolate the forecast layout. Status, focus and error treatments still need implementation and review.
+These static studies use the same [London test data](../tests/e2e/mock.js), system sans-serif fallback, proposed palette, 12px surfaces and original decorative line icons. Each pairs a 1140px desktop with a 375px phone. Both would follow system light and dark settings. The palette shown illustrates one appearance per board. The boards isolate the forecast layout. The implementation retains a visible status line, focus outlines and inline error guidance.
 
 ### A · Horizon
 
@@ -75,4 +75,4 @@ Place current conditions and metrics at left, with hours and days at right. On m
 - Label the local time “Updated”. Keep condition text beside decorative icons, missing readings as “Unavailable”, and a named keyboard-scrollable hourly list. Derive day count from results. Keep provider credit last.
 - Keep the existing place label intact when structured parts are unavailable. The two-line city treatment is illustrative. Do not split arbitrary labels on commas or change the data contract.
 
-Use Horizon for implementation. Station remains an archived alternative.
+Horizon uses a 60rem desktop grid threshold and a stacked form at 21rem and below. The complete provider label wraps as one heading. Keep the 44px attribution target and static SVG icons. No external fonts or animations are needed. Station remains an archived alternative.

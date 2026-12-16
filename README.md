@@ -4,6 +4,10 @@ Search by city, choose between matching locations and view current conditions, h
 
 Live weather requires the Node server and a WeatherAPI.com key. The [existing Pages demo](https://sefu-alv.github.io/weather-forecast/) may still serve the legacy revision.
 
+## Horizon dashboard
+
+[Desktop](docs/horizon/1440.png) · [Mobile](docs/horizon/375.png) · [Dark theme](docs/horizon/320.png). These screenshots show a mocked London forecast from the browser tests.
+
 ## Using the dashboard
 
 The mobile-first layout adapts to phones, tablets and desktops and follows your system’s light or dark theme. Swipe across the hourly forecast to see later hours. With a keyboard, press Tab to focus the hourly forecast, then use the left and right arrow keys to scroll.
@@ -29,7 +33,7 @@ Open the Vite URL under `/weather-forecast/`. Check out the relevant feature bra
 
 ## Design and privacy
 
-Vite bundles semantic HTML, CSS and native JavaScript modules. In `src/`, `query.js` validates international names, `state.js` cancels superseded requests and guards against late responses, and `main.js` connects the form to the renderer in `ui/`. Weather conditions appear as text with decorative system emoji.
+Vite bundles semantic HTML, CSS and native JavaScript modules. In `src/`, `query.js` validates international names, `state.js` cancels superseded requests and guards against late responses, and `main.js` connects the form to the renderer in `ui/`. Weather conditions appear as text with original decorative SVGs from `src/ui/icon.js`. Unrecognized descriptions remain text-only. [Horizon design decisions](docs/design-system.md) and [test evidence](docs/qa-report.md) are documented separately.
 
 [WeatherAPI.com](https://www.weatherapi.com/) receives city names and selected location IDs. Use a new key from your account. The server reads it from the ignored `server/.env` or the host environment. Never prefix it with VITE_ or log upstream URLs. The app does not request GPS access. Results are cached in server memory for five minutes.
 

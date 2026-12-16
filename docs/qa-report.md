@@ -42,3 +42,14 @@ Evidence covers [browser scenarios](../tests/e2e/dashboard.spec.js), [fixtures](
 | D01 | Local pass, release blocked | Preview assets loaded at project base. H1/H2 unresolved. Live hosting, remote settings, hosted CI, secret scan and cross-browser runs not verified.                                                                                                        |
 
 Charts, weather alerts, autocomplete and theme switch controls are absent and out of scope. No WCAG conformance claim. Release remains on hold. Re-run this matrix against the approved implementation and attach comparable screenshots and issue retests.
+
+## Horizon implementation · 2026-12-16
+
+On feat/horizon-dashboard after approval d4def59, using the same pinned Node, Linux Chromium, fixtures and project base as above. [320 dark](horizon/320.png) · [375](horizon/375.png) · [768](horizon/768.png) · [1024](horizon/1024.png) · [1440](horizon/1440.png). All five screenshots visually reviewed.
+
+- Clean isolated lockfile install (npm ci --offline --no-audit), lint, formatting, unit tests (9 cases in four files), build and Chromium (5/5) passed. Baseline npm audit found zero vulnerabilities. Dependencies unchanged.
+- F01–F03 and F05–F07 passed for the tested flows including keyboard selection, retry with Space, cancellation, stale warnings, three and five days. F04 verified a missing wind reading and zero precipitation with a long city name at 320. D1/D2 and U2 are unchanged.
+- R01/R02 and V01 passed in sampled layouts. No page overflow at 320, 375, 768, 1024, 1140 or 1440. Verified metrics after daily on phones and beside current at 1140. Screenshots show the complete location string and live status. U1/U3/U4 addressed. Unknown icon descriptions including Clear retain text alone.
+- A01/A04/A06 automated coverage passed for Tab and Shift+Tab, Enter, Space, ArrowRight, 200% root text reflow and axe on initial, unknown, choices and both result themes at 320 and 1440. A07 search target checks passed. Reduced motion emulated. Q1 remains open for manual checks including screen reader, actual zoom, spacing, focus appearance, full contrast and touch review.
+- P01 build HTML/CSS/JS 1.99/5.22/7.91 kB, combined gzip 6.31 kB versus 5.60 baseline. No new network dependencies. Layout shifts not remeasured.
+- D01 local preview passed. No hosted CI, live API, Firefox/WebKit, fresh secret scan or production deployment verification. Hold release for H1/H2, remaining manual checks and owner authorization.
