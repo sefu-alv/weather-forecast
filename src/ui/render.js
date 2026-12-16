@@ -1,3 +1,5 @@
+import { weatherIcon } from "./icon.js";
+
 function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -11,23 +13,10 @@ function measure(value, unit = "°F") {
     : "Unavailable";
 }
 
-function conditions(text) {
+function conditions(text, withIcon = true) {
   const line = element("span", text || "Conditions unavailable", "condition");
-  const symbols = [
-    [/thunder/i, "⛈️"],
-    [/snow|ice|sleet/i, "❄️"],
-    [/rain|drizzle|shower/i, "🌧️"],
-    [/partly/i, "⛅"],
-    [/cloud|overcast/i, "☁️"],
-    [/fog|mist/i, "🌫️"],
-    [/sunny/i, "☀️"],
-  ];
-  const glyph = symbols.find(([pattern]) => pattern.test(text))?.[1];
-  if (glyph) {
-    const icon = element("span", glyph, "icon");
-    icon.setAttribute("aria-hidden", "true");
-    line.prepend(icon);
-  }
+  const icon = withIcon && weatherIcon(text);
+  if (icon) line.prepend(icon);
   return line;
 }
 
@@ -81,13 +70,14 @@ export function render({
   days,
 }) {
   const current = element("section", null, "current");
-  const summary = element("div");
-  summary.append(
-    element("h2", label),
-    element("strong", measure(temp), "temperature"),
-    conditions(condition),
-  );
-  if (updated) summary.append(element("p", updated));
+  const reading = element("div", null, "reading");
+  const icon = weatherIcon(condition);
+  if (icon) reading.append(icon);
+  const temperature = element("strong", measure(temp), "temperature");
+  if (!Number.isFinite(temp)) temperature.classList.add("missing");
+  reading.append(temperature);
+  current.append(element("h2", label), reading, conditions(condition, false));
+  if (updated) current.append(element("p", "Updated " + updated));
   const metrics = element("dl");
   for (const [name, value] of [
     ["Humidity", measure(humidity, "%")],
@@ -98,12 +88,13 @@ export function render({
     row.append(element("dt", name), element("dd", value));
     metrics.append(row);
   }
-  current.append(summary, metrics);
+
   document
     .getElementById("results")
     .replaceChildren(
       current,
       forecast("Hourly forecast", hours, true),
       forecast(`${days.length}-day forecast`, days, false),
+      metrics,
     );
 }

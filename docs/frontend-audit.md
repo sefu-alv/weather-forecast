@@ -35,3 +35,7 @@ All findings remain open. H1 and H2 gate release. D1, D2 and service-message cha
 ### U4 · Low · UI/UX · Open
 
 In [Chromium at 375px](baseline/375.png), inspect the current condition and rain row. Some emoji from src/ui/render.js:15–31 render as missing glyphs with the available Linux fonts. Text descriptions remain readable. Propose original decorative line icons with text retained, then verify both themes across browsers.
+
+## Horizon retest
+
+The register above records the historical baseline. U1, U3 and U4 were addressed in the approved implementation. Q1 gained automated keyboard coverage and remains partially open. H1, H2, D1, D2 and U2 remain open. See [verification and screenshots](qa-report.md).

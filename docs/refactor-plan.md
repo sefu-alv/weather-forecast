@@ -41,7 +41,7 @@ Approved design implemented; existing flows preserved; responsive and accessibil
 
 ## Discovery handoff · 2026-12-16
 
-Phases 1 and 2 have [baseline evidence](qa-report.md) and [concepts for review](design-system.md). Implementation is paused for owner approval. Use the existing AGENTS.md roles and isolated short-lived branches. This review targets styling at 5294517. Before implementation reconcile the approved baseline with updated main and retest any differences.
+Phases 1 and 2 have [baseline evidence](qa-report.md) and [concepts for review](design-system.md). The owner approved Horizon (A) on 2026-12-16. Implementation proceeds on feat/horizon-dashboard, based on fd52e43 including local main. Use the existing AGENTS.md roles and isolated short-lived branches. This review targets styling at 5294517. Before implementation reconcile the approved baseline with updated main and retest any differences.
 
 | Existing role                          | Owned files and next gate                                                                                                                                                                 |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -57,3 +57,7 @@ Phases 1 and 2 have [baseline evidence](qa-report.md) and [concepts for review](
 2. On the integrated foundation, update presentation in `feat/responsive-forecast`. Retain DOM hooks, real provider labels and dynamic counts. Inspect welcome, loading, selection, success, error, retry and stale states. Verify short and long labels at all five widths.
 3. QA and Accessibility verify integrated work independently. Recheck lint, formatting, tests, build, axe, keyboard, zoom and screenshots. Send defects back to file owners and retest before review.
 4. Update docs with actual evidence. Obtain separate release authorization after security and hosting gates. No push, merge or deployment is included in design approval.
+
+## Integrated status · 2026-12-16
+
+Horizon foundation and components implemented locally. UI/UX supplied original icons, QA expanded browser coverage and the coordinator integrated markup, CSS, renderer and documentation. Independent review found no blocking source regression. Combined duplicate daily selectors and retained text-only fallback for unrecognized conditions. The data model has no day/night flag, so Clear does not assume a moon. See the [QA handoff](qa-report.md) for remaining manual checks and release blockers. No provider, gateway or workflow changes.

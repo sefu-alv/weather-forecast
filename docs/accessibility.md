@@ -35,3 +35,7 @@ Status: Partial baseline evidence in [QA report](qa-report.md). Manual checks re
 Run axe-core or equivalent across representative states and themes. Manually test Tab/Shift+Tab, Enter, Space, Escape where applicable; screen reader (NVDA or VoiceOver); 200% text resize; 400% browser zoom at a suitable desktop viewport; 320px reflow; contrast; touch targets; text-spacing overrides and reduced motion. Test actual supported features, not hypothetical ones.
 
 Record criterion, environment, steps, expected/actual, pass/fail/not applicable, evidence and issue ID in qa-report.md. Automated results alone do not establish WCAG conformance. Document any untested criteria or exceptions with justification.
+
+## Horizon verification
+
+[Integrated results](qa-report.md#horizon-implementation--2026-12-16) document keyboard regression tests and both color schemes. Decorative SVGs are hidden from assistive technology, with the condition retained in text. The provider link has a minimum 44px height. Manual assistive technology, zoom, spacing and contrast review remain outstanding.
