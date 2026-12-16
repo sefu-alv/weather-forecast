@@ -1,5 +1,7 @@
-# Refactor the weather dashboard
+# Refresh the responsive weather dashboard
 
 Draft only. Hold release pending credential revocation, provider approval and accessible live search verification.
 
-Replace legacy scripts with Vite modules, accessible forecast sections, cancellable searches and a tested Pages build. Remove tracked dependencies and automatic GPS sharing. See README for local checks, mock screenshots and release settings. Compare [legacy layout](https://github.com/sefu-alv/weather-forecast/blob/5579fa67784a51993d0adef58c397ff546af443a/assests/imgs/web-1.png). Validate with npm ci, lint, formatting, unit tests, build, Chromium and axe. Hosted CI and manual assistive technology checks remain pending.
+Update the search and forecast layouts for narrow screens and system color themes. Remove unused image assets and document the multi-agent workflow.
+
+Follow the [README](../README.md) to check installation, lint, formatting, unit tests, the production build, Chromium and axe. Verify keyboard scrolling and mobile reflow. Hosted CI and manual assistive technology checks remain pending.

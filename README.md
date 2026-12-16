@@ -1,15 +1,16 @@
 # Weather Forecast
 
-Search by city, choose between matching locations and view current conditions, hourly weather and up to five days of forecasts. The dashboard follows the system color scheme and supports keyboard navigation. Failed requests can be retried.
+Search by city, choose between matching locations and view current conditions, hourly weather and up to five days of forecasts. Failed requests can be retried.
 
 Live weather requires the Node server and a WeatherAPI.com key. The [existing Pages demo](https://sefu-alv.github.io/weather-forecast/) may still serve the legacy revision.
 
-## Screenshots
+## Using the dashboard
 
-Chromium with deterministic test data, shown at 375 and 1440 CSS pixels.
+The mobile-first layout adapts to phones, tablets and desktops and follows your system’s light or dark theme. Swipe across the hourly forecast to see later hours. With a keyboard, press Tab to focus the hourly forecast, then use the left and right arrow keys to scroll.
 
-![Mobile forecast](docs/375.png)
-![Desktop forecast](docs/1440.png)
+## Multi-agent workflow
+
+This project was developed with a multi-agent workflow. For the responsive redesign, a coordinating agent handled styling and integration. Specialist agents reviewed mobile accessibility, checked which image files the app still used and updated the documentation. See [AGENTS.md](./AGENTS.md) for the review process.
 
 ## Local setup
 
@@ -28,7 +29,7 @@ Open the Vite URL under `/weather-forecast/`. Check out the relevant feature bra
 
 ## Design and privacy
 
-Vite bundles semantic HTML, CSS and native JavaScript modules. In `src/`, `query.js` validates international names, `state.js` cancels superseded requests and guards against late responses, and `main.js` connects the form to the renderer in `ui/`. The dashboard uses original SVG artwork.
+Vite bundles semantic HTML, CSS and native JavaScript modules. In `src/`, `query.js` validates international names, `state.js` cancels superseded requests and guards against late responses, and `main.js` connects the form to the renderer in `ui/`. Weather conditions appear as text with decorative system emoji.
 
 [WeatherAPI.com](https://www.weatherapi.com/) receives city names and selected location IDs. Use a new key from your account. The server reads it from the ignored `server/.env` or the host environment. Never prefix it with VITE_ or log upstream URLs. The app does not request GPS access. Results are cached in server memory for five minutes.
 
@@ -46,7 +47,7 @@ The accessibility target is WCAG 2.2 AA. Automated checks alone cannot establish
 
 ## Contributions and releases
 
-Branch from updated main with a name such as `fix/city-search`. Use Conventional Commits and include test evidence and screenshots for UI changes in the pull request.
+Branch from updated main with a name such as `fix/city-search`. Use Conventional Commits and include test evidence for UI changes in the pull request.
 
 The [workflow](.github/workflows/ci.yml) validates pull requests targeting main and pushes to main, including npm audit and Gitleaks. After the owner sets the repository variable `WEATHER_RELEASE_ENABLED` to `true`, successful main pushes publish the validated dist artifact. Dependabot checks npm packages and Actions weekly.
 

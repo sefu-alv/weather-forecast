@@ -15,12 +15,21 @@ async function scan(page) {
 test("keyboard, validation, unavailable service and recovery", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("./");
+  for (const selector of ["#city", "button[type=submit]"]) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
   await scan(page);
   const input = page.locator("#city");
   const error = page.locator("#error");
   await input.press("Enter");
   await expect(error).not.toBeEmpty();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
   await mock(page);
   await input.fill("Unknown");
   await input.press("Enter");
@@ -44,14 +53,23 @@ test("forecast reflows across themes and viewport sizes", async ({ page }) => {
     await page.setViewportSize({ width, height: width === 1024 ? 600 : 900 });
     await page.emulateMedia({ colorScheme: width === 320 ? "dark" : "light" });
     if ([320, 1440].includes(width)) await scan(page);
-    if (process.env.CAPTURE && [375, 1440].includes(width))
-      await page.screenshot({ path: "docs/" + width + ".png", fullPage: true });
+
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
   }
+  await page.setViewportSize({ width: 568, height: 320 });
+  const hourly = page.locator(".scroll");
+  await hourly.press("ArrowRight");
+  await expect
+    .poll(() => hourly.evaluate((node) => node.scrollLeft))
+    .toBeGreaterThan(0);
   await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
   await page.setViewportSize({ width: 320, height: 640 });
+  const day = page.locator(".days li").first();
+  const condition = await day.locator(".condition").boundingBox();
+  const range = await day.locator(".range").boundingBox();
+  expect(range.y).toBeGreaterThanOrEqual(condition.y + condition.height);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(320);
