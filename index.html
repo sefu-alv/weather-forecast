@@ -14,21 +14,19 @@
   <body>
     <a class="skip" href="#forecast">Skip to forecast</a>
     <header>
-      <h1>
-        <svg viewBox="0 0 48 40" width="48" height="40" aria-hidden="true">
-          <circle fill="#ffb336" cx="30" cy="14" r="13" />
-          <path
-            fill="#3674e3"
-            d="M10 37a10 10 0 0 1 0-20 13 13 0 0 1 25 2 9 9 0 0 1 0 18Z"
-          /></svg
-        >Weather forecast
-      </h1>
+      <h1>Weather forecast</h1>
+      <div class="welcome">
+        <h2>What’s the weather like?</h2>
+        <p>
+          Find current conditions and hourly and daily forecasts for your city.
+        </p>
+      </div>
       <form role="search" novalidate>
         <label for="city">City</label>
         <input
           type="search"
           id="city"
-          placeholder="Enter a city"
+          placeholder="Search by city name"
           aria-describedby="error"
           autocomplete="off"
         />
@@ -41,35 +39,6 @@
       <button type="button" id="retry" hidden>Retry</button>
       <div id="choices"></div>
       <div id="results"></div>
-      <section class="welcome">
-        <div>
-          <h2>What’s the weather like?</h2>
-          <p>
-            Search for a city to see current conditions, hourly weather and the
-            daily forecast.
-          </p>
-        </div>
-        <svg viewBox="0 0 640 340" aria-hidden="true">
-          <circle cx="430" cy="135" r="108" fill="#fff" opacity=".15" />
-          <circle cx="430" cy="135" r="82" fill="#fff" opacity=".25" />
-          <circle cx="430" cy="135" r="60" fill="#ffcd66" />
-          <path
-            fill="#fff"
-            opacity=".88"
-            d="M58 119a28 28 0 0 1 34-27 43 43 0 0 1 83 3 24 24 0 0 1 32 24ZM471 176a24 24 0 0 1 31-23 36 36 0 0 1 70 0 24 24 0 0 1 29 23Z"
-          />
-          <path
-            fill="#8bb5e6"
-            d="M0 340 254 129 381 236 478 196 640 318V340Z"
-          />
-          <path fill="#f5fcff" d="m183 188 71-59 80 67-58-22-22 13-16-14Z" />
-          <path
-            fill="#548acc"
-            d="M0 340 100 245 245 277 360 208 460 251 640 189V340Z"
-          />
-          <path fill="#315fa8" d="M0 340Q140 250 261 299T640 243V340Z" />
-        </svg>
-      </section>
     </main>
     <footer>
       <a id="provider" href="https://www.weatherapi.com/"
