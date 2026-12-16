@@ -20,11 +20,11 @@ git clone https://github.com/sefu-alv/weather-forecast.git
 cd weather-forecast
 npm ci
 cp -n server/.env.example server/.env
-# Set WEATHERAPI_KEY in server/.env, then start the backend
-npm run server
+# Set WEATHERAPI_KEY in server/.env, then start the dashboard and gateway
+npm run dev
 ```
 
-In a second terminal run `npm run dev` from the project root. Open the Vite URL under `/weather-forecast/`. Check out the relevant feature branch before installation when reviewing an unmerged change. No client environment variables are required.
+Open the Vite URL under `/weather-forecast/`. Check out the relevant feature branch before installation when reviewing an unmerged change. No client environment variables are required.
 
 ## Design and privacy
 
@@ -60,6 +60,6 @@ Resolve provider access and revoke exposed keys before enabling deployment. In S
 
 The [free plan](https://www.weatherapi.com/pricing.aspx) supports three days and 100,000 calls per month. Set `WEATHERAPI_DAYS=5` only with five-day access. Restart the server after configuration changes. Search and forecast each use one call on a cache miss.
 
-Vite dev and preview forward `/weather-forecast/api/` to the loopback Node server on port 3000. GET `/api/locations?q=London` returns [WeatherAPI](https://www.weatherapi.com/docs/) search matches. GET `/api/forecast/123` uses the selected numeric ID and returns current and forecast data. The server allows 30 upstream calls per minute across clients. This limit does not enforce the monthly quota.
+Vite dev and preview serve the gateway at `/weather-forecast/api/` in the same process. Restart Vite after editing `server/.env`. A shell variable with the same name takes precedence. Use `npm run server` for a standalone gateway on loopback port 3000. GET `/api/locations?q=London` returns [WeatherAPI](https://www.weatherapi.com/docs/) search matches. GET `/api/forecast/123` uses the selected numeric ID and returns current and forecast data. The server allows 30 upstream calls per minute across clients. This limit does not enforce the monthly quota.
 
 GitHub Pages cannot run Node. Keep releases disabled until hosting is configured. For same-origin hosting serve dist under /weather-forecast/ and reverse proxy /weather-forecast/api/ to http://127.0.0.1:3000/api/ on the same host. Restrict traffic at the edge and monitor provider usage before public release.

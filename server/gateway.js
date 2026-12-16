@@ -50,6 +50,7 @@ export function gateway({ key, days = 3, request = fetch }) {
       const data = await response.json();
       if (!response.ok) {
         if (search && data?.error?.code === 1006) return send(200, []);
+        if ([2006, 2008].includes(data?.error?.code)) return send(503);
         return send(data?.error?.code === 2007 ? 429 : 502);
       }
       if (

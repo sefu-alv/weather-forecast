@@ -57,6 +57,11 @@ test("gateway hides credentials and handles quota and malformed data", async () 
         ),
       429,
     ],
+    ...[2006, 2008].map((code) => [
+      () =>
+        Response.json({ error: { code, message: "dummy" } }, { status: 401 }),
+      503,
+    ]),
     [() => Response.json({ key: "dummy" }), 502],
     [
       () => {

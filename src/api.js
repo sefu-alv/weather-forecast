@@ -22,6 +22,10 @@ async function request(path, signal) {
         : "Cannot reach weather service. Check your connection and retry.",
     );
   }
+  if (response.status === 503)
+    throw Error(
+      "Weather service configuration error. Check the server’s WeatherAPI key and restart the server.",
+    );
   throw Error(
     response.status === 429
       ? "Too many searches. Wait before retrying."
