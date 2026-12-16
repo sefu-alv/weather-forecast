@@ -22,6 +22,10 @@ async function request(path, signal) {
         : "Cannot reach weather service. Check your connection and retry.",
     );
   }
+  if (response.status === 503)
+    throw Error(
+      "Weather service configuration error. Check the server’s WeatherAPI key and restart the server.",
+    );
   throw Error(
     response.status === 429
       ? "Too many searches. Wait before retrying."
@@ -39,71 +43,85 @@ export async function search(name, signal) {
   check(Array.isArray(data));
   return data.slice(0, 10).map((p) => {
     check(
-      typeof p?.LocalizedName === "string" &&
-        /^\d+$/.test(p.Key) &&
-        typeof p.TimeZone?.Name === "string",
+      Number.isSafeInteger(p?.id) &&
+        p.id > 0 &&
+        typeof p.name === "string" &&
+        p.name.trim(),
     );
     return {
-      key: p.Key,
-      zone: p.TimeZone.Name,
-      label: [
-        p.LocalizedName,
-        p.AdministrativeArea?.LocalizedName,
-        p.Country?.LocalizedName,
-      ]
-        .filter((v) => typeof v === "string")
+      key: String(p.id),
+      label: [p.name, p.region, p.country]
+        .filter((x) => typeof x === "string" && x.trim())
         .join(", "),
     };
   });
 }
 const number = (v) => (Number.isFinite(v) ? v : null);
-const text = (v) => (typeof v === "string" ? v : "Unavailable");
-export function normalize({ label, zone }, { current, hourly, daily } = {}) {
-  const c = current?.[0];
+const condition = (item) =>
+  typeof item?.condition?.text === "string"
+    ? item.condition.text
+    : "Unavailable";
+export function normalize({ label }, { location, current, forecast } = {}) {
+  const zone = location?.tz_id;
+  const now = location?.localtime_epoch;
+  const days = forecast?.forecastday;
   check(
-    c &&
-      Array.isArray(hourly) &&
-      hourly.length &&
-      Array.isArray(daily?.DailyForecasts) &&
-      daily.DailyForecasts.length,
+    typeof zone === "string" &&
+      Number.isFinite(now) &&
+      current &&
+      Array.isArray(days) &&
+      days.length,
   );
-  function format(epoch, options) {
+  const hours = days
+    .flatMap((d) => (Array.isArray(d?.hour) ? d.hour : []))
+    .filter((h) => Number.isFinite(h?.time_epoch) && h.time_epoch > now)
+    .slice(0, 8);
+  check(hours.length);
+  function clock(epoch, updated = false) {
     check(Number.isFinite(epoch));
     try {
       return new Intl.DateTimeFormat("en-US", {
         timeZone: zone,
-        ...options,
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: updated ? "short" : undefined,
       }).format(epoch * 1000);
     } catch {
       throw Error("Invalid forecast time. Try again later.");
     }
   }
-  const fahrenheit = (reading) =>
-    reading?.Unit === "F" ? number(reading.Value) : null;
-  const clock = { hour: "numeric", minute: "2-digit" };
+  // Provider dates are local calendar days. Preserve them across time zones.
+  const calendar = new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
   return {
     label,
-    updated: format(c.EpochTime, { ...clock, timeZoneName: "short" }),
-    temp: fahrenheit(c.Temperature?.Imperial),
-    condition: text(c.WeatherText),
-    humidity: number(c.RelativeHumidity),
-    wind: number(c.Wind?.Speed?.Imperial?.Value),
-    precip: number(c.Precip1hr?.Imperial?.Value),
-    hours: hourly.slice(0, 8).map((h) => ({
-      time: format(h?.EpochDateTime, clock),
-      temp: fahrenheit(h.Temperature),
-      condition: text(h.IconPhrase),
+    updated: clock(current.last_updated_epoch, true),
+    temp: number(current.temp_f),
+    condition: condition(current),
+    humidity: number(current.humidity),
+    wind: number(current.wind_mph),
+    precip: number(current.precip_in),
+    hours: hours.map((h) => ({
+      time: clock(h.time_epoch),
+      temp: number(h.temp_f),
+      condition: condition(h),
     })),
-    days: daily.DailyForecasts.slice(0, 5).map((d) => ({
-      date: format(d?.EpochDate, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }),
-      high: fahrenheit(d.Temperature?.Maximum),
-      low: fahrenheit(d.Temperature?.Minimum),
-      condition: text(d.Day?.IconPhrase),
-    })),
+    days: days.slice(0, 5).map((d) => {
+      check(
+        /^\d{4}-\d{2}-\d{2}$/.test(d?.date) &&
+          Number.isFinite(Date.parse(d.date)),
+      );
+      return {
+        date: calendar.format(Date.parse(d.date)),
+        high: number(d.day?.maxtemp_f),
+        low: number(d.day?.mintemp_f),
+        condition: condition(d.day),
+      };
+    }),
   };
 }
 export async function forecast(place, signal) {

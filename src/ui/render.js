@@ -104,6 +104,6 @@ export function render({
     .replaceChildren(
       current,
       forecast("Hourly forecast", hours, true),
-      forecast("Five-day forecast", days, false),
+      forecast(`${days.length}-day forecast`, days, false),
     );
 }

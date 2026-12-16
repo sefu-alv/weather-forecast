@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { mock } from "./mock.js";
+import { mock, london, weather } from "./mock.js";
 async function scan(page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -68,4 +68,40 @@ test("editing cancels a loading search", async ({ page }) => {
   await expect(page.locator("#city")).toHaveValue("Tokyo");
   await expect(page.locator("#results")).toHaveAttribute("aria-busy", "false");
   await expect(page.locator("#error")).toBeEmpty();
+});
+
+test("keyboard selection requests the chosen city and shows only available days", async ({
+  page,
+}) => {
+  const short = structuredClone(weather);
+  short.forecast.forecastday.length = 3;
+  await page.route("**/api/locations?*", (route) =>
+    route.fulfill({
+      json: [
+        { id: 456, name: "London", region: "Ontario", country: "Canada" },
+        london,
+      ],
+    }),
+  );
+  await page.route("**/api/forecast/123", (route) =>
+    route.fulfill({ json: short }),
+  );
+  await page.goto("./");
+  const input = page.locator("#city");
+  await input.fill("London");
+  await input.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Choose a location");
+  await scan(page);
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: /Ontario/ })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: /United Kingdom/ }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText("United Kingdom");
+  await expect(input).toBeFocused();
+  await expect(page.locator(".days li")).toHaveCount(3);
+  await expect(page.locator("#results")).not.toContainText(/five-day|5-day/i);
 });
