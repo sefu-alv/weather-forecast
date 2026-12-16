@@ -41,7 +41,7 @@ Approved design implemented; existing flows preserved; responsive and accessibil
 
 ## Discovery handoff · 2026-12-16
 
-Phases 1 and 2 have [baseline evidence](qa-report.md) and [concepts for review](design-system.md). Implementation is paused for owner approval. Use the existing AGENTS.md roles and isolated short-lived branches. This review targets styling at 5294517. Before implementation reconcile the approved baseline with updated main and retest any differences.
+Phases 1 and 2 have [baseline evidence](qa-report.md) and [concepts for review](design-system.md). The owner approved Horizon (A) on 2026-12-16. Implementation proceeds on feat/horizon-dashboard, based on fd52e43 including local main. Use the existing AGENTS.md roles and isolated short-lived branches. This review targets styling at 5294517. Before implementation reconcile the approved baseline with updated main and retest any differences.
 
 | Existing role                          | Owned files and next gate                                                                                                                                                                 |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

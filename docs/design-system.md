@@ -1,6 +1,6 @@
 # Weather Dashboard — Design System
 
-Status: Proposed; requires design approval before implementation.
+Status: Horizon (A) approved 2026-12-16. This specification governs implementation. Use both system themes, the system font fallback and original decorative line icons.
 
 ## Direction
 
@@ -8,18 +8,18 @@ Combine Scandinavian minimalism with functional weather visualization. Use Apple
 
 ## Tokens
 
-Use CSS custom properties as the single source of truth. Proposed values:
+Use CSS custom properties as the single source of truth. Approved values:
 
-| Token             | Light   | Dark (optional) |
-| ----------------- | ------- | --------------- |
-| background        | #F5F6F8 | #0F172A         |
-| surface           | #FFFFFF | #1E293B         |
-| text              | #172033 | #F1F5F9         |
-| muted             | #526174 | #B4C2D4         |
-| accent            | #2458C6 | #93C5FD         |
-| decorative border | #DCE2E9 | #475569         |
-| control border    | #64748B | #94A3B8         |
-| danger            | #B91C1C | #FCA5A5         |
+| Token             | Light   | Dark    |
+| ----------------- | ------- | ------- |
+| background        | #F5F6F8 | #0F172A |
+| surface           | #FFFFFF | #1E293B |
+| text              | #172033 | #F1F5F9 |
+| muted             | #526174 | #B4C2D4 |
+| accent            | #2458C6 | #93C5FD |
+| decorative border | #DCE2E9 | #475569 |
+| control border    | #64748B | #94A3B8 |
+| danger            | #B91C1C | #FCA5A5 |
 
 Validate actual foreground/background combinations, including focus, disabled and hover states. Decorative borders are not sufficient for identifying controls. Use semantic tokens rather than hard-coded component colors.
 
@@ -51,7 +51,7 @@ Mobile first: search, current conditions, hourly forecast if supported, five-day
 
 Design owner proposes 2–3 original concepts with mobile and desktop views. Include token choices and component states. Obtain approval before implementation. Record approved changes here; all agents consume the same tokens.
 
-## Concept review · 2026-12-16 · approval pending
+## Concept review · 2026-12-16 · Horizon selected
 
 These static studies use the same [London test data](../tests/e2e/mock.js), system sans-serif fallback, proposed palette, 12px surfaces and original decorative line icons. Each pairs a 1140px desktop with a 375px phone. Both would follow system light and dark settings. The palette shown illustrates one appearance per board. The boards isolate the forecast layout. Status, focus and error treatments still need implementation and review.
 
@@ -67,7 +67,7 @@ Current conditions and metrics share a desktop row. Eight hours span the next ro
 
 Place current conditions and metrics at left, with hours and days at right. On mobile keep the city and temperature left-aligned beside the symbol. More days fit higher on desktop. Allow the hourly strip to scroll sooner for long labels and increased text size.
 
-### Shared behavior proposed for approval
+### Approved shared behavior
 
 - Start with welcome copy and a labeled city form. Stack controls when space runs out. Show a visible offset focus ring in both themes.
 - Reserve a status area below search for loading and completion. Retain previous results with explicit stale guidance. Use native location buttons for multiple matches.
@@ -75,4 +75,4 @@ Place current conditions and metrics at left, with hours and days at right. On m
 - Label the local time “Updated”. Keep condition text beside decorative icons, missing readings as “Unavailable”, and a named keyboard-scrollable hourly list. Derive day count from results. Keep provider credit last.
 - Keep the existing place label intact when structured parts are unavailable. The two-line city treatment is illustrative. Do not split arbitrary labels on commas or change the data contract.
 
-Record the owner's selection and revisions here before implementation. This document becomes the token and component reference upon approval.
+Use Horizon for implementation. Station remains an archived alternative.
